@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wish Dashboard - Sky Lanterns</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #010206;
+      color: #fef3c7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Fixed Background Starry Theme */
+    .bg-viewport {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      background: 
+        radial-gradient(circle at 50% 30%, rgba(88, 28, 135, 0.35) 0%, transparent 60%),
+        radial-gradient(circle at 15% 70%, rgba(30, 58, 138, 0.5) 0%, transparent 50%),
+        radial-gradient(circle at 85% 20%, rgba(49, 46, 129, 0.45) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(180, 83, 9, 0.25) 0%, transparent 70%),
+        linear-gradient(to bottom, #000206 0%, #030712 35%, #090d24 70%, #02040a 100%);
+    }
+
+    .stars-small, .stars-medium, .stars-large {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+    }
+
+    .stars-small {
+      width: 1px; height: 1px; background: transparent;
+      box-shadow: 5vw 8vh #fff, 15vw 12vh #e0f2fe, 25vw 35vh #fff, 35vw 18vh #bae6fd, 45vw 88vh #fff, 65vw 65vh #bae6fd, 85vw 45vh #e0f2fe;
+      animation: intenseTwinkle 2s ease-in-out infinite alternate;
+    }
+
+    .stars-medium {
+      width: 2px; height: 2px; background: transparent; border-radius: 50%;
+      box-shadow: 10vw 20vh #fef08a, 30vw 12vh #ffffff, 50vw 60vh #bae6fd, 70vw 25vh #ffffff, 90vw 80vh #fef08a;
+      animation: intenseTwinkle 2.8s ease-in-out infinite alternate-reverse;
+    }
+
+    .stars-large {
+      width: 3px; height: 3px; background: #ffffff; border-radius: 50%;
+      box-shadow: 14vw 18vh 4px #ffffff, 38vw 62vh 5px #fef08a, 62vw 15vh 4px #bae6fd, 84vw 42vh 5px #ffffff;
+      animation: sparkGlow 1.6s ease-in-out infinite alternate;
+    }
+
+    /* Main Container */
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+      width: 100%;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .header-title {
+      font-family: 'STKaiti', 'KaiTi', Georgia, serif;
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fde047;
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.9);
+      margin: 0;
+    }
+
+    /* Control Bar */
+    .controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 0.65rem 1rem;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      min-width: 240px;
+    }
+
+    .search-input:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.25);
+    }
+
+    .btn {
+      padding: 0.65rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-danger:hover {
+      background: rgba(225, 29, 72, 0.4);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+    }
+
+    .wishes-badge {
+      font-size: 1rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 0.5rem 1.25rem;
+      border-radius: 9999px;
+    }
+
+    .wishes-badge span {
+      color: #fde047;
+    }
+
+    /* Wish Grid */
+    .wish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Wish Card Component */
+    .wish-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .wish-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(251, 191, 36, 0.6);
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
+    }
+
+    .wish-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .wish-author {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fde047;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: rgba(254, 243, 199, 0.5);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .delete-btn:hover {
+      color: #ef4444;
+    }
+
+    .wish-body {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #fef3c7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 1rem;
+      flex-grow: 1;
+      opacity: 0.9;
+    }
+
+    .wish-footer {
+      font-size: 0.75rem;
+      color: rgba(254, 243, 199, 0.4);
+      border-top: 1px dashed rgba(251, 191, 36, 0.15);
+      padding-top: 0.75rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1rem;
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px dashed rgba(251, 191, 36, 0.2);
+      border-radius: 16px;
+      color: rgba(254, 243, 199, 0.6);
+    }
+
+    /* Animations */
+    @keyframes intenseTwinkle {
+      0% { opacity: 0.2; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.4); }
+      100% { opacity: 0.3; transform: scale(0.7); }
+    }
+
+    @keyframes sparkGlow {
+      0% { opacity: 0.3; filter: drop-shadow(0 0 2px #fff); }
+      50% { opacity: 1; filter: drop-shadow(0 0 10px #ffffff); }
+      100% { opacity: 0.4; filter: drop-shadow(0 0 3px #fff); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-viewport">
+    <div class="stars-small"></div>
+    <div class="stars-medium"></div>
+    <div class="stars-large"></div>
+  </div>
+
+  <div class="dashboard-container">
+    <header>
+      <h1 class="header-title">Wish Dashboard</h1>
+      <div class="controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search wishes or names..." />
+        <div class="wishes-badge">Total: <span id="total-count">0</span></div>
+        <button id="clearAllBtn" class="btn btn-danger">Clear All</button>
+      </div>
+    </header>
+
+    <main id="wishGrid" class="wish-grid"></main>
+  </div>
+
+  <script>
+    const wishGrid = document.getElementById('wishGrid');
+    const totalCountEl = document.getElementById('total-count');
+    const searchInput = document.getElementById('searchInput');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    // BroadcastChannel matching Version 1 and Wish Form[cite: 1, 2]
+    const channel = new BroadcastChannel('form_submissions_channel_v1');
+
+    function getSubmissions() {
+      return JSON.parse(localStorage.getItem('formSubmissions_v1')) || [];
+    }
+
+    function saveSubmissions(submissions) {
+      localStorage.setItem('formSubmissions_v1', JSON.stringify(submissions));
+      channel.postMessage('new_submission'); // Notify open lantern tabs to re-sync[cite: 1, 2]
+      render();
+    }
+
+    function deleteWish(id) {
+      const submissions = getSubmissions().filter(item => item.id !== id);
+      saveSubmissions(submissions);
+    }
+
+    function render() {
+      const submissions = getSubmissions();
+      const filterText = searchInput.value.toLowerCase().trim();
+
+      const filtered = submissions.filter(item => 
+        (item.name || '').toLowerCase().includes(filterText) ||
+        (item.message || '').toLowerCase().includes(filterText)
+      );
+
+      totalCountEl.textContent = submissions.length;
+      wishGrid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        wishGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>No wishes found</h3>
+            <p>${submissions.length === 0 ? 'No wishes have been sent into the sky yet.' : 'No matches for your search query.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Display latest wishes first
+      filtered.reverse().forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'wish-card';
+
+        const formattedDate = item.id ? new Date(item.id).toLocaleString() : 'Unknown date';
+
+        card.innerHTML = `
+          <div>
+            <div class="wish-header">
+              <h3 class="wish-author">${escapeHTML(item.name || 'Anonymous')}</h3>
+              <button class="delete-btn" title="Delete Wish" onclick="deleteWish(${item.id})">✕</button>
+            </div>
+            <div class="wish-body">${escapeHTML(item.message || '')}</div>
+          </div>
+          <div class="wish-footer">ID: ${item.id} • ${formattedDate}</div>
+        `;
+
+        wishGrid.appendChild(card);
+      });
+    }
+
+    // Event Listeners
+    searchInput.addEventListener('input', render);
+
+    clearAllBtn.addEventListener('click', () => {
+      if (confirm('Are you sure you want to delete all wishes? This cannot be undone.')) {
+        saveSubmissions([]);
+      }
+    });
+
+    // Sync state when new submissions arrive via BroadcastChannel or LocalStorage[cite: 1, 2]
+    channel.onmessage = (event) => {
+      if (event.data === 'new_submission') {
+        render();
+      }
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'formSubmissions_v1') {
+        render();
+      }
+    });
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])
+      );
+    }
+
+    // Initial render call
+    render();
+  </script>
+</body>
+</html>

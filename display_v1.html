@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Lanterns - Version 1</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #010206;
+      color: #fef3c7;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header Bar */
+    .top-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 75px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .header-title {
+      font-family: 'STKaiti', 'KaiTi', Georgia, serif;
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fde047;
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.9), 0 0 28px rgba(245, 158, 11, 0.5);
+      pointer-events: auto;
+    }
+
+    .wishes-counter {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 0.5rem 1.25rem;
+      border-radius: 9999px;
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+
+    .wishes-counter span {
+      color: #fde047;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+
+    /* Transparent Single-Line Bottom-Left Latest Wish Banner */
+    .latest-wish-banner {
+      position: absolute;
+      bottom: 25px;
+      left: 25px;
+      max-width: 450px;
+      width: calc(100vw - 50px);
+      background: transparent;
+      padding: 0.5rem 0.75rem;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .latest-wish-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fde047;
+      text-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+      flex-shrink: 0;
+    }
+
+    .latest-wish-message {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fef3c7;
+      opacity: 0.95;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Prominent Starry Night Sky Viewport */
+    .lantern-viewport {
+      flex: 1;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+      background: 
+        radial-gradient(circle at 50% 30%, rgba(88, 28, 135, 0.35) 0%, transparent 60%),
+        radial-gradient(circle at 15% 70%, rgba(30, 58, 138, 0.5) 0%, transparent 50%),
+        radial-gradient(circle at 85% 20%, rgba(49, 46, 129, 0.45) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(180, 83, 9, 0.25) 0%, transparent 70%),
+        linear-gradient(to bottom, #000206 0%, #030712 35%, #090d24 70%, #02040a 100%);
+    }
+
+    /* Dense, High-Prominence Star Fields */
+    .stars-small, .stars-medium, .stars-large, .stars-shimmer, .stars-bright {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .stars-small {
+      width: 1px;
+      height: 1px;
+      background: transparent;
+      box-shadow: 
+        5vw 8vh #fff, 15vw 12vh #e0f2fe, 25vw 35vh #fff, 35vw 18vh #bae6fd, 45vw 88vh #fff,
+        55vw 22vh #fff, 65vw 65vh #bae6fd, 75vw 10vh #fff, 85vw 45vh #e0f2fe, 95vw 78vh #fff,
+        8vw 52vh #fff, 18vw 82vh #bae6fd, 28vw 68vh #fff, 38vw 42vh #e0f2fe, 48vw 15vh #fff,
+        58vw 75vh #fff, 68vw 12vh #bae6fd, 78vw 85vh #fff, 88vw 28vh #e0f2fe, 98vw 5vh #fff,
+        12vw 25vh #fff, 22vw 95vh #bae6fd, 32vw 5vh #fff, 72vw 48vh #e0f2fe, 82vw 62vh #fff;
+      animation: intenseTwinkle 2s ease-in-out infinite alternate;
+    }
+
+    .stars-medium {
+      width: 2px;
+      height: 2px;
+      background: transparent;
+      border-radius: 50%;
+      box-shadow: 
+        10vw 20vh #fef08a, 30vw 12vh #ffffff, 50vw 60vh #bae6fd, 70vw 25vh #ffffff, 90vw 80vh #fef08a,
+        20vw 70vh #ffffff, 40vw 30vh #bae6fd, 60vw 85vh #ffffff, 80vw 15vh #fef08a, 95vw 35vh #ffffff,
+        3vw 40vh #bae6fd, 15vw 85vh #fef08a, 35vw 78vh #ffffff, 65vw 38vh #bae6fd, 85vw 92vh #ffffff;
+      animation: intenseTwinkle 2.8s ease-in-out infinite alternate-reverse;
+    }
+
+    .stars-large {
+      width: 3px;
+      height: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 
+        14vw 18vh 4px #ffffff, 38vw 62vh 5px #fef08a, 62vw 15vh 4px #bae6fd,
+        84vw 42vh 5px #ffffff, 24vw 88vh 4px #fef08a, 74vw 78vh 5px #bae6fd;
+      animation: sparkGlow 1.6s ease-in-out infinite alternate;
+    }
+
+    .stars-bright {
+      width: 4px;
+      height: 4px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 
+        8vw 12vh 8px #ffffff, 48vw 22vh 10px #fef08a, 78vw 32vh 8px #e0f2fe,
+        28vw 45vh 9px #ffffff, 68vw 68vh 8px #fef08a, 88vw 85vh 10px #e0f2fe;
+      animation: sparkGlow 2.2s ease-in-out infinite alternate-reverse;
+    }
+
+    .stars-shimmer {
+      width: 2px;
+      height: 2px;
+      background: transparent;
+      box-shadow: 
+        16vw 5vh #ffffff, 42vw 52vh #fef08a, 68vw 88vh #ffffff, 88vw 18vh #e0f2fe,
+        26vw 32vh #ffffff, 58vw 72vh #bae6fd, 76vw 52vh #ffffff, 92vw 62vh #fef08a;
+      animation: rapidSparkle 1.1s steps(2, start) infinite alternate;
+    }
+
+    .lantern-viewport::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 25vh;
+      background: linear-gradient(to top, rgba(245, 158, 11, 0.15), rgba(124, 58, 237, 0.08), transparent);
+      pointer-events: none;
+    }
+
+    /* Floating Wrapper */
+    .lantern-wrapper {
+      position: absolute;
+      bottom: -380px;
+      width: 180px;
+      z-index: 2;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Warm Orange Lantern Body */
+    .lantern-body {
+      width: 170px;
+      height: 230px;
+      border-radius: 60px 60px 22px 22px / 35px 35px 14px 14px;
+      position: relative;
+      padding: 1.5rem 1rem 2rem 1rem;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: 
+        radial-gradient(circle at 50% 85%, #fef08a 0%, #fde047 18%, #f59e0b 50%, #ea580c 80%, #9a3412 100%);
+      box-shadow: 
+        0 0 25px rgba(245, 158, 11, 0.75),
+        0 0 50px rgba(234, 88, 12, 0.45),
+        inset 0 -15px 30px rgba(254, 240, 138, 0.8),
+        inset 0 15px 25px rgba(154, 52, 18, 0.5);
+    }
+
+    /* Inner Glow Core Effect */
+    .lantern-body::after {
+      content: '';
+      position: absolute;
+      bottom: 12px;
+      width: 80px;
+      height: 50px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(254, 240, 138, 0.6) 50%, transparent 100%);
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(4px);
+    }
+
+    /* Dark Lower Rim Base */
+    .lantern-base-collar {
+      width: 110px;
+      height: 18px;
+      background: linear-gradient(to bottom, #1f0a02 0%, #3a1505 50%, #150601 100%);
+      border-radius: 50%;
+      margin-top: -9px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      position: relative;
+      z-index: 5;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Bottom Fire Glow */
+    .lantern-bottom-glow {
+      width: 70px;
+      height: 16px;
+      background: radial-gradient(ellipse at center, #ffffff 0%, #fef08a 40%, #f59e0b 75%, transparent 100%);
+      border-radius: 50%;
+      margin-top: -11px;
+      position: relative;
+      z-index: 6;
+      box-shadow: 0 0 18px #f59e0b, 0 0 35px #ea580c;
+      animation: flameFlicker 1.5s ease-in-out infinite alternate;
+    }
+
+    /* Message Typography (Centered) */
+    .lantern-body p {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 1.15rem;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #2e1003;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.88;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      position: relative;
+      z-index: 3;
+      text-shadow: 0 0 1px rgba(254, 240, 138, 0.5);
+    }
+
+    /* Keyframe Animations */
+    @keyframes intenseTwinkle {
+      0% { opacity: 0.2; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.4); }
+      100% { opacity: 0.3; transform: scale(0.7); }
+    }
+
+    @keyframes sparkGlow {
+      0% { opacity: 0.3; transform: scale(0.8); filter: drop-shadow(0 0 2px #fff); }
+      50% { opacity: 1; transform: scale(1.7); filter: drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 18px #bae6fd); }
+      100% { opacity: 0.4; transform: scale(0.9); filter: drop-shadow(0 0 3px #fff); }
+    }
+
+    @keyframes rapidSparkle {
+      0% { opacity: 0.1; }
+      25% { opacity: 1; }
+      50% { opacity: 0.2; }
+      75% { opacity: 0.9; }
+      100% { opacity: 0.15; }
+    }
+
+    @keyframes flameFlicker {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      100% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes floatSky1 {
+      0% { transform: translateY(0) translateX(0) scale(0.85); opacity: 0; }
+      8% { opacity: 0.98; }
+      50% { transform: translateY(-60vh) translateX(12px) scale(1); }
+      100% { transform: translateY(-140vh) translateX(-8px) scale(0.7); opacity: 0.15; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="header-title">Lanterns of Wishes</div>
+    <div class="wishes-counter"><span id="wish-count">0</span> wishes</div>
+  </header>
+
+  <div id="viewport" class="lantern-viewport">
+    <div class="stars-small"></div>
+    <div class="stars-medium"></div>
+    <div class="stars-large"></div>
+    <div class="stars-bright"></div>
+    <div class="stars-shimmer"></div>
+  </div>
+
+  <!-- Transparent Single-Line Bottom Left Wish Display -->
+  <div id="latestWishBanner" class="latest-wish-banner" style="display: none;">
+    <span class="latest-wish-label">✨ Latest Wish:</span>
+    <span id="latestWishMessage" class="latest-wish-message"></span>
+  </div>
+
+  <script>
+    const viewport = document.getElementById('viewport');
+    const wishCountEl = document.getElementById('wish-count');
+    const latestWishBanner = document.getElementById('latestWishBanner');
+    const latestWishMessage = document.getElementById('latestWishMessage');
+    
+    // Dedicated V1 BroadcastChannel
+    const channel = new BroadcastChannel('form_submissions_channel_v1');
+    const activeLanterns = new Map();
+
+    function syncSubmissions() {
+      const submissions = JSON.parse(localStorage.getItem('formSubmissions_v1')) || [];
+      wishCountEl.textContent = submissions.length;
+
+      if (submissions.length === 0) {
+        viewport.querySelectorAll('.lantern-wrapper').forEach(el => el.remove());
+        activeLanterns.clear();
+        latestWishBanner.style.display = 'none';
+        return;
+      }
+
+      // Display latest message only (single line)
+      const lastItem = submissions[submissions.length - 1];
+      latestWishMessage.textContent = lastItem.message || '';
+      latestWishBanner.style.display = 'flex';
+
+      submissions.forEach((item, index) => {
+        if (!activeLanterns.has(item.id)) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'lantern-wrapper';
+
+          const leftPos = (index * 22) % 80 + 5;
+          const duration = 34 + (index % 5) * 3;
+          const delay = (index * 1.4) % 10;
+
+          wrapper.style.left = `${leftPos}%`;
+          wrapper.style.animation = `floatSky1 ${duration}s linear infinite`;
+          wrapper.style.animationDelay = `${delay}s`;
+
+          wrapper.innerHTML = `
+            <div class="lantern-body">
+              <p>${escapeHTML(item.message || '')}</p>
+            </div>
+            <div class="lantern-base-collar"></div>
+            <div class="lantern-bottom-glow"></div>
+          `;
+
+          viewport.appendChild(wrapper);
+          activeLanterns.set(item.id, wrapper);
+        }
+      });
+    }
+
+    channel.onmessage = (event) => {
+      if (event.data === 'new_submission') {
+        syncSubmissions();
+      }
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'formSubmissions_v1') {
+        syncSubmissions();
+      }
+    });
+
+    setInterval(syncSubmissions, 2000);
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])
+      );
+    }
+
+    syncSubmissions();
+  </script>
+</body>
+</html>
