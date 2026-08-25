@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Lanterns - Make a Wish</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #010206;
+      color: #fef3c7;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header Bar */
+    .top-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 75px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      z-index: 100;
+    }
+
+    .header-title {
+      font-family: 'STKaiti', 'KaiTi', Georgia, serif;
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fde047;
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.9), 0 0 28px rgba(245, 158, 11, 0.5);
+    }
+
+    /* Prominent Starry Night Sky Viewport */
+    .main-viewport {
+      flex: 1;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: 
+        radial-gradient(circle at 50% 30%, rgba(88, 28, 135, 0.35) 0%, transparent 60%),
+        radial-gradient(circle at 15% 70%, rgba(30, 58, 138, 0.5) 0%, transparent 50%),
+        radial-gradient(circle at 85% 20%, rgba(49, 46, 129, 0.45) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(180, 83, 9, 0.25) 0%, transparent 70%),
+        linear-gradient(to bottom, #000206 0%, #030712 35%, #090d24 70%, #02040a 100%);
+    }
+
+    /* Dense, High-Prominence Star Fields */
+    .stars-small, .stars-medium, .stars-large, .stars-shimmer, .stars-bright {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .stars-small {
+      width: 1px;
+      height: 1px;
+      background: transparent;
+      box-shadow: 
+        5vw 8vh #fff, 15vw 12vh #e0f2fe, 25vw 35vh #fff, 35vw 18vh #bae6fd, 45vw 88vh #fff,
+        55vw 22vh #fff, 65vw 65vh #bae6fd, 75vw 10vh #fff, 85vw 45vh #e0f2fe, 95vw 78vh #fff,
+        8vw 52vh #fff, 18vw 82vh #bae6fd, 28vw 68vh #fff, 38vw 42vh #e0f2fe, 48vw 15vh #fff,
+        58vw 75vh #fff, 68vw 12vh #bae6fd, 78vw 85vh #fff, 88vw 28vh #e0f2fe, 98vw 5vh #fff,
+        12vw 25vh #fff, 22vw 95vh #bae6fd, 32vw 5vh #fff, 72vw 48vh #e0f2fe, 82vw 62vh #fff;
+      animation: intenseTwinkle 2s ease-in-out infinite alternate;
+    }
+
+    .stars-medium {
+      width: 2px;
+      height: 2px;
+      background: transparent;
+      border-radius: 50%;
+      box-shadow: 
+        10vw 20vh #fef08a, 30vw 12vh #ffffff, 50vw 60vh #bae6fd, 70vw 25vh #ffffff, 90vw 80vh #fef08a,
+        20vw 70vh #ffffff, 40vw 30vh #bae6fd, 60vw 85vh #ffffff, 80vw 15vh #fef08a, 95vw 35vh #ffffff,
+        3vw 40vh #bae6fd, 15vw 85vh #fef08a, 35vw 78vh #ffffff, 65vw 38vh #bae6fd, 85vw 92vh #ffffff;
+      animation: intenseTwinkle 2.8s ease-in-out infinite alternate-reverse;
+    }
+
+    .stars-large {
+      width: 3px;
+      height: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 
+        14vw 18vh 4px #ffffff, 38vw 62vh 5px #fef08a, 62vw 15vh 4px #bae6fd,
+        84vw 42vh 5px #ffffff, 24vw 88vh 4px #fef08a, 74vw 78vh 5px #bae6fd;
+      animation: sparkGlow 1.6s ease-in-out infinite alternate;
+    }
+
+    .stars-bright {
+      width: 4px;
+      height: 4px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 
+        8vw 12vh 8px #ffffff, 48vw 22vh 10px #fef08a, 78vw 32vh 8px #e0f2fe,
+        28vw 45vh 9px #ffffff, 68vw 68vh 8px #fef08a, 88vw 85vh 10px #e0f2fe;
+      animation: sparkGlow 2.2s ease-in-out infinite alternate-reverse;
+    }
+
+    .stars-shimmer {
+      width: 2px;
+      height: 2px;
+      background: transparent;
+      box-shadow: 
+        16vw 5vh #ffffff, 42vw 52vh #fef08a, 68vw 88vh #ffffff, 88vw 18vh #e0f2fe,
+        26vw 32vh #ffffff, 58vw 72vh #bae6fd, 76vw 52vh #ffffff, 92vw 62vh #fef08a;
+      animation: rapidSparkle 1.1s steps(2, start) infinite alternate;
+    }
+
+    .main-viewport::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 25vh;
+      background: linear-gradient(to top, rgba(245, 158, 11, 0.15), rgba(124, 58, 237, 0.08), transparent);
+      pointer-events: none;
+    }
+
+    /* Wish Form Card */
+    .wish-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      padding: 2.5rem 2rem;
+      background: rgba(1, 2, 6, 0.75);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.85), 0 0 20px rgba(245, 158, 11, 0.25);
+    }
+
+    .wish-card h1 {
+      margin: 0 0 0.5rem 0;
+      font-family: 'STKaiti', 'KaiTi', Georgia, serif;
+      font-size: 2.25rem;
+      text-align: center;
+      color: #fde047;
+      text-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+    }
+
+    .wish-card p {
+      font-size: 0.98rem;
+      text-align: center;
+      color: #fef3c7;
+      margin-top: 0;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fde047;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 10px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.3);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      padding: 0.95rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #451a03;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.8);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Success Message Toast */
+    .success-msg {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #86efac;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Keyframe Animations */
+    @keyframes intenseTwinkle {
+      0% { opacity: 0.2; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.4); }
+      100% { opacity: 0.3; transform: scale(0.7); }
+    }
+
+    @keyframes sparkGlow {
+      0% { opacity: 0.3; transform: scale(0.8); filter: drop-shadow(0 0 2px #fff); }
+      50% { opacity: 1; transform: scale(1.7); filter: drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 18px #bae6fd); }
+      100% { opacity: 0.4; transform: scale(0.9); filter: drop-shadow(0 0 3px #fff); }
+    }
+
+    @keyframes rapidSparkle {
+      0% { opacity: 0.1; }
+      25% { opacity: 1; }
+      50% { opacity: 0.2; }
+      75% { opacity: 0.9; }
+      100% { opacity: 0.15; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="header-title">Sky Lanterns</div>
+  </header>
+
+  <main class="main-viewport">
+    <!-- Starry Night Background Layers -->
+    <div class="stars-small"></div>
+    <div class="stars-medium"></div>
+    <div class="stars-large"></div>
+    <div class="stars-bright"></div>
+    <div class="stars-shimmer"></div>
+
+    <!-- Wish Form Container -->
+    <div class="wish-card">
+      <h1>Make a Wish</h1>
+      <p>Send your message into the night sky.</p>
+
+      <form id="wishForm">
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" placeholder="Enter your name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="message">Your Wish / Message</label>
+          <textarea id="message" placeholder="Write your message here..." required></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">Release Lantern</button>
+      </form>
+
+      <div id="successMsg" class="success-msg">✨ Your lantern has been released!</div>
+    </div>
+  </main>
+
+  <script>
+    const wishForm = document.getElementById('wishForm');
+    const successMsg = document.getElementById('successMsg');
+    const channel = new BroadcastChannel('form_submissions_channel_v1');
+
+    wishForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nameInput = document.getElementById('name');
+      const messageInput = document.getElementById('message');
+
+      const newWish = {
+        id: Date.now(),
+        name: nameInput.value.trim(),
+        message: messageInput.value.trim()
+      };
+
+      // Get existing submissions from LocalStorage
+      const submissions = JSON.parse(localStorage.getItem('formSubmissions_v1')) || [];
+      submissions.push(newWish);
+      localStorage.setItem('formSubmissions_v1', JSON.stringify(submissions));
+
+      // Broadcast event to V1 display page
+      channel.postMessage('new_submission');
+
+      // Feedback & Reset Form
+      successMsg.style.display = 'block';
+      wishForm.reset();
+
+      setTimeout(() => {
+        successMsg.style.display = 'none';
+      }, 3000);
+    });
+  </script>
+
+</body>
+</html>
